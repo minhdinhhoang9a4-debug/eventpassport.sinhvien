@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EVENT PASSPORT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body { background-color: #0f172a; color: #f8fafc; }
+    .card-glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between items-center p-4">
+
+  <!-- HEADER -->
+  <header class="w-full max-w-md space-y-4 text-center mt-4">
+    <div class="inline-block p-2 rounded-2xl bg-gradient-to-tr from-amber-500 to-amber-300 shadow-lg">
+      <img src="logo_doan.png" alt="Logo Đoàn CDCT" class="h-16 w-auto object-contain mx-auto rounded-xl">
+    </div>
+    
+    <h1 class="text-xl font-bold uppercase tracking-wide text-amber-400">EVENT PASSPORT<br> CAN THO COLLEGE</h1>
+    
+    <!-- MENU CHUYỂN TAB -->
+    <div class="flex bg-slate-800 p-1 rounded-xl gap-1 text-xs font-semibold w-full">
+      <button id="btnTabStudent" onclick="switchRole('student')" class="flex-1 py-2 rounded-lg bg-amber-500 text-slate-950 font-bold transition">SINH VIÊN</button>
+      <button id="btnTabBooth" onclick="switchRole('booth')" class="flex-1 py-2 rounded-lg text-slate-400 hover:text-white transition">GIAN HÀNG</button>
+    </div>
+  </header>
+
+  <!-- ROLE 1: SINH VIÊN -->
+  <main id="roleStudent" class="w-full max-w-md space-y-4 my-auto">
+    <div id="studentForm" class="card-glass p-6 rounded-2xl space-y-4 shadow-2xl">
+      <h2 class="text-base font-bold text-center text-amber-300 uppercase">Tra Cứu Điểm Sinh Viên</h2>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Mã Sinh Viên (MSSV) (*)</label>
+        <input type="text" id="inputMSSV" placeholder="VD: 25C06001" onkeyup="if(event.key==='Enter') studentLogin()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-400 uppercase">
+      </div>
+      <button id="btnStudentLogin" onclick="studentLogin()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-3 rounded-xl transition text-sm">TRA CỨU NGAY</button>
+      
+      <div class="pt-2 border-t border-slate-800 text-center">
+        <p class="text-xs text-slate-400">Chưa có tài khoản trên hệ thống?</p>
+        <button onclick="openRegisterModal()" class="text-xs font-bold text-amber-400 hover:underline mt-1">
+          <i class="fa-solid fa-user-plus mr-1"></i> Bấm vào đây để Đăng Ký Mới
+        </button>
+      </div>
+    </div>
+
+    <!-- KẾT QUẢ SINH VIÊN -->
+    <div id="studentInfo" class="card-glass p-6 rounded-2xl space-y-4 hidden">
+      <p class="text-xs text-slate-300 bg-slate-800/80 p-3 rounded-xl border border-slate-700/50">Vui lòng cung cấp MSSV cho gian hàng hoặc hoạt động của bạn tham gia để được checkin cộng điểm</p>
+      <div class="flex justify-between items-center border-b border-slate-700 pb-3">
+        <div>
+          <h3 id="txtStudentName" class="font-bold text-lg text-white">---</h3>
+          <p id="txtStudentClass" class="text-xs text-amber-400 font-semibold">---</p>
+          <p id="txtStudentSchool" class="text-xs text-slate-300">---</p>
+          <p id="txtStudentMSSV" class="text-xs text-slate-400 font-mono mt-0.5">---</p>
+        </div>
+        <div class="text-right">
+          <span class="text-[10px] text-slate-400 uppercase font-bold">Tổng Điểm</span>
+          <p id="txtStudentPoints" class="text-3xl font-extrabold text-amber-400">0</p>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <h4 class="text-xs font-bold text-slate-300 uppercase flex items-center gap-1">
+          <i class="fa-solid fa-clock-rotate-left"></i> LỊCH SỬ TÍCH ĐIỂM
+        </h4>
+        <div id="scannedBoothsList" class="space-y-2 max-h-56 overflow-y-auto text-xs pr-1"></div>
+      </div>
+
+      <button onclick="logoutStudent()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2.5 rounded-xl transition text-xs">ĐÓNG TRA CỨU</button>
+    </div>
+  </main>
+
+  <!-- ROLE 2: GIAN HÀNG -->
+  <main id="roleBooth" class="w-full max-w-md space-y-4 my-auto hidden">
+    <div id="boothForm" class="card-glass p-6 rounded-2xl space-y-4">
+      <h2 class="text-base font-bold text-center text-purple-400 uppercase">Đăng Nhập Gian Hàng</h2>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Mã Gian Hàng</label>
+        <input type="text" id="inputMaGian" placeholder="VD: GH01" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-purple-400 uppercase">
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Mã PIN</label>
+        <input type="password" id="inputMaPin" placeholder="****" onkeyup="if(event.key==='Enter') boothLogin()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-purple-400">
+      </div>
+      <button id="btnBoothLogin" onclick="boothLogin()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 rounded-xl transition text-sm">ĐĂNG NHẬP GIAN HÀNG</button>
+    </div>
+
+    <!-- MÀN HÌNH TÍCH ĐIỂM CỦA GIAN HÀNG -->
+    <div id="boothAction" class="card-glass p-6 rounded-2xl space-y-4 hidden">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-3">
+        <div>
+          <span id="txtBoothCode" class="text-xs font-mono bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded">GH01</span>
+          <h3 id="txtBoothName" class="font-bold text-white text-base mt-1">---</h3>
+        </div>
+        <span id="txtBoothPoints" class="text-xs bg-emerald-500/20 text-emerald-400 font-bold px-2 py-1 rounded">+10đ</span>
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Nhập mã số sinh viên (MSSV) (*)</label>
+        <div class="flex gap-2">
+          <input type="text" id="inputScanMSSV" placeholder="VD: 25C06001" onkeyup="if(event.key==='Enter') checkStudentInfo()" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-purple-400 uppercase">
+          <button id="btnCheckStudent" onclick="checkStudentInfo()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 rounded-xl text-xs flex items-center gap-1">
+            <i class="fa-solid fa-magnifying-glass"></i> Kiểm Tra
+          </button>
+        </div>
+      </div>
+
+      <!-- KHUNG HIỂN THỊ CÁC GIAN HÀNG ĐÃ GHÉ VÀ CẢNH BÁO -->
+      <div id="boothCheckResult" class="hidden bg-slate-900/80 p-3.5 rounded-xl border border-slate-700 space-y-2 text-xs">
+        <div class="flex justify-between items-center">
+          <span id="txtCheckStudentName" class="font-bold text-amber-300">---</span>
+          <span id="txtCheckTotalPoints" class="bg-amber-500/20 text-amber-400 font-bold px-2 py-0.5 rounded">0đ</span>
+        </div>
+        <p id="txtCheckStudentMeta" class="text-[11px] text-slate-400">---</p>
+        
+        <div class="pt-2 border-t border-slate-800">
+          <p class="font-semibold text-slate-300 mb-1.5 flex items-center justify-between">
+            <span><i class="fa-solid fa-store text-purple-400 mr-1"></i> Lịch sử tham gia:</span>
+            <span id="txtVisitedCount" class="text-[10px] bg-slate-800 px-1.5 py-0.5 rounded text-slate-400">0 lượt</span>
+          </p>
+          <div id="boothVisitedList" class="space-y-1.5 max-h-36 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- NÚT CỘNG ĐIỂM -->
+      <button id="btnAddPoints" onclick="addPoints()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition text-sm">
+        <i class="fa-solid fa-plus-circle mr-1"></i> XÁC NHẬN CỘNG ĐIỂM
+      </button>
+
+      <button onclick="logoutBooth()" class="w-full bg-slate-800 text-slate-400 font-bold py-2 rounded-xl text-xs">ĐÓNG THOÁT GIAN HÀNG</button>
+    </div>
+  </main>
+
+  <!-- MODAL ĐĂNG KÝ -->
+  <div id="registerModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+    <div class="card-glass p-6 rounded-2xl w-full max-w-md space-y-4 border-amber-500/40">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-3">
+        <h3 class="font-bold text-amber-400 text-base"><i class="fa-solid fa-user-plus mr-2"></i>ĐĂNG KÝ TÀI KHOẢN MỚI</h3>
+        <button onclick="closeRegisterModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold mb-1 text-slate-300">1. Mã Sinh Viên (MSSV) (*)</label>
+          <input type="text" id="regMSSV" placeholder="VD: 25C06001" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-amber-400 uppercase">
+        </div>
+        <div>
+          <label class="block font-semibold mb-1 text-slate-300">2. Họ và Tên (*)</label>
+          <input type="text" id="regFullName" placeholder="Nhập họ và tên đầy đủ" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-amber-400">
+        </div>
+        <div>
+          <label class="block font-semibold mb-1 text-slate-300">3. Lớp (*)</label>
+          <input type="text" id="regClass" placeholder="VD: Công nghệ thông tin K51" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-amber-400">
+        </div>
+        <div>
+          <label class="block font-semibold mb-1 text-slate-300">4. Trường (*)</label>
+          <select id="regSchool" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-amber-400">
+            <option value="">-- Chọn Trường --</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="pt-2 flex gap-2">
+        <button onclick="closeRegisterModal()" class="flex-1 bg-slate-800 text-slate-300 font-bold py-2.5 rounded-xl text-xs">HỦY</button>
+        <button id="btnSubmitRegister" onclick="submitRegisterUser()" class="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 rounded-xl text-xs">TẠO TÀI KHOẢN</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="text-[10px] text-slate-500 text-center my-2">
+    © 2026 Đoàn Thanh niên - Hội Sinh viên Trường Cao đẳng Cần Thơ
+  </footer>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbz5x1h1IYcA3r4vAkMCTuaqzttSNhuNlS7XlOv6Bo7LodjUiXExIVj9DTzU2ZtWOOhm/exec";
+
+    let currentBooth = null;
+
+    async function loadSchoolList() {
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "getSchoolList" })
+        }).then(r => r.json());
+
+        if (res.status === "success") {
+          const select = document.getElementById("regSchool");
+          select.innerHTML = `<option value="">-- Chọn Trường --</option>` + 
+            res.schools.map(s => `<option value="${s}">${s}</option>`).join("") +
+            `<option value="Trường Khác">Trường Khác</option>`;
+        }
+      } catch (e) {
+        console.error("Lỗi danh sách trường:", e);
+      }
+    }
+
+    function switchRole(role) {
+      if (role === 'student') {
+        document.getElementById("roleStudent").classList.remove("hidden");
+        document.getElementById("roleBooth").classList.add("hidden");
+        document.getElementById("btnTabStudent").className = "flex-1 py-2 rounded-lg bg-amber-500 text-slate-950 font-bold transition";
+        document.getElementById("btnTabBooth").className = "flex-1 py-2 rounded-lg text-slate-400 hover:text-white transition";
+      } else {
+        document.getElementById("roleStudent").classList.add("hidden");
+        document.getElementById("roleBooth").classList.remove("hidden");
+        document.getElementById("btnTabStudent").className = "flex-1 py-2 rounded-lg text-slate-400 hover:text-white transition";
+        document.getElementById("btnTabBooth").className = "flex-1 py-2 rounded-lg bg-purple-600 text-white font-bold transition";
+      }
+    }
+
+    async function studentLogin() {
+      const mssv = document.getElementById("inputMSSV").value.trim().toUpperCase();
+      if (!mssv) return alert("Vui lòng nhập MSSV!");
+
+      const btn = document.getElementById("btnStudentLogin");
+      btn.innerText = "ĐANG TRA CỨU...";
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "studentLogin", mssv })
+        }).then(r => r.json());
+
+        if (res.status === "success") {
+          document.getElementById("txtStudentName").innerText = res.student.fullName;
+          document.getElementById("txtStudentClass").innerText = "Lớp: " + res.student.studentClass;
+          document.getElementById("txtStudentSchool").innerText = "Trường: " + res.student.schoolName;
+          document.getElementById("txtStudentMSSV").innerText = "MSSV: " + res.student.mssv;
+          document.getElementById("txtStudentPoints").innerText = res.student.points;
+
+          const list = document.getElementById("scannedBoothsList");
+          if (!res.student.scannedBooths || res.student.scannedBooths.length === 0) {
+            list.innerHTML = `<p class="text-slate-500 italic text-center py-4">Chưa có lịch sử tích điểm tại gian hàng nào.</p>`;
+          } else {
+            list.innerHTML = res.student.scannedBooths.map(b => {
+              const displayName = b.tenGianHang || b.maGianHang || "Gian hàng / Hoạt động";
+              return `
+                <div class="flex justify-between items-center bg-slate-900/90 p-3 rounded-xl border border-slate-800 shadow-sm">
+                  <div>
+                    <p class="font-bold text-slate-100 text-sm">${displayName}</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5"><i class="fa-regular fa-clock mr-1"></i>${b.time}</p>
+                  </div>
+                  <span class="font-extrabold text-amber-400 text-sm bg-amber-500/10 px-2.5 py-1 rounded-lg border border-amber-500/20">+${b.diem}đ</span>
+                </div>
+              `;
+            }).join("");
+          }
+
+          document.getElementById("studentForm").classList.add("hidden");
+          document.getElementById("studentInfo").classList.remove("hidden");
+        } else {
+          alert(res.message);
+        }
+      } catch (err) {
+        alert("Lỗi kết nối máy chủ, vui lòng thử lại!");
+      } finally {
+        btn.innerText = "TRA CỨU NGAY";
+        btn.disabled = false;
+      }
+    }
+
+    async function checkStudentInfo() {
+      const mssvInput = document.getElementById("inputScanMSSV").value.trim().toUpperCase();
+      if (!mssvInput) return alert("Vui lòng nhập MSSV!");
+      if (!currentBooth) return alert("Chưa có thông tin gian hàng!");
+
+      const btn = document.getElementById("btnCheckStudent");
+      btn.innerText = "Đang xem...";
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ 
+            action: "checkStudentHistory", 
+            mssvInput,
+            maGianHang: currentBooth.maGianHang 
+          })
+        }).then(r => r.json());
+
+        if (res.status === "success") {
+          document.getElementById("boothCheckResult").classList.remove("hidden");
+          document.getElementById("txtCheckStudentName").innerText = res.student.fullName;
+          document.getElementById("txtCheckTotalPoints").innerText = res.totalPoints + "đ";
+          document.getElementById("txtCheckStudentMeta").innerText = `Lớp: ${res.student.studentClass} | Trường: ${res.student.schoolName}`;
+          document.getElementById("txtVisitedCount").innerText = `${res.visitedBooths.length} lượt`;
+
+          const list = document.getElementById("boothVisitedList");
+          if (res.visitedBooths.length === 0) {
+            list.innerHTML = `<p class="text-slate-500 italic text-[11px]">Chưa tích điểm lượt nào.</p>`;
+          } else {
+            list.innerHTML = res.visitedBooths.map(b => {
+              const displayTitle = b.tenGianHang || b.maGianHang || "Gian hàng";
+              const isCurrent = b.maGianHang.toUpperCase() === currentBooth.maGianHang.toUpperCase();
+
+              return `
+                <div class="flex justify-between items-center ${isCurrent ? 'bg-amber-900/30 border-amber-500/40' : 'bg-slate-900 border-slate-800'} p-2 rounded-lg border">
+                  <div>
+                    <p class="font-bold text-slate-200 ${isCurrent ? 'text-amber-300' : ''}">${displayTitle}</p>
+                    <p class="text-[10px] text-slate-500">${b.time}</p>
+                  </div>
+                  <span class="font-bold text-emerald-400">+${b.diem}đ</span>
+                </div>
+              `;
+            }).join("");
+          }
+
+          // Xử lý giới hạn lượt tích điểm do Admin cài đặt
+          const btnAdd = document.getElementById("btnAddPoints");
+          const currentCount = res.currentBoothCount || 0;
+          const maxCount = res.maxCheckin || 0; // 0 = Không giới hạn
+
+          if (maxCount > 0 && currentCount >= maxCount) {
+            btnAdd.disabled = true;
+            btnAdd.className = "w-full bg-slate-700 text-slate-400 font-bold py-3 rounded-xl cursor-not-allowed text-sm";
+            btnAdd.innerHTML = `<i class="fa-solid fa-lock mr-1"></i> ĐÃ ĐẠT GIỚI HẠN (${currentCount}/${maxCount} LẦN)`;
+          } else {
+            btnAdd.disabled = false;
+            btnAdd.className = "w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition text-sm";
+            const limitText = maxCount > 0 ? ` (${currentCount}/${maxCount} LẦN)` : (currentCount > 0 ? ` (ĐÃ CỘNG ${currentCount} LẦN)` : "");
+            btnAdd.innerHTML = `<i class="fa-solid fa-plus-circle mr-1"></i> XÁC NHẬN CỘNG ĐIỂM${limitText}`;
+          }
+        } else {
+          alert(res.message);
+          document.getElementById("boothCheckResult").classList.add("hidden");
+        }
+      } catch (e) {
+        alert("Không thể kiểm tra thông tin sinh viên!");
+      } finally {
+        btn.innerHTML = `<i class="fa-solid fa-magnifying-glass"></i> Kiểm Tra`;
+        btn.disabled = false;
+      }
+    }
+
+    async function addPoints() {
+      const mssvInput = document.getElementById("inputScanMSSV").value.trim().toUpperCase();
+      if (!mssvInput) return alert("Vui lòng nhập MSSV!");
+      if (!currentBooth) return alert("Chưa có thông tin gian hàng, vui lòng đăng nhập lại!");
+
+      const btn = document.getElementById("btnAddPoints");
+      btn.innerText = "ĐANG XỬ LÝ...";
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "addPoints", maGianHang: currentBooth.maGianHang, mssvInput })
+        }).then(r => r.json());
+
+        alert(res.message);
+        if (res.status === "success") {
+          document.getElementById("inputScanMSSV").value = "";
+          document.getElementById("boothCheckResult").classList.add("hidden");
+        }
+      } catch (err) {
+        alert("Lỗi cộng điểm, vui lòng kiểm tra kết nối mạng!");
+      } finally {
+        btn.disabled = false;
+        btn.className = "w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition text-sm";
+        btn.innerHTML = `<i class="fa-solid fa-plus-circle mr-1"></i> XÁC NHẬN CỘNG ĐIỂM`;
+      }
+    }
+
+    async function submitRegisterUser() {
+      const mssv = document.getElementById("regMSSV").value.trim().toUpperCase();
+      const fullName = document.getElementById("regFullName").value.trim();
+      const studentClass = document.getElementById("regClass").value.trim();
+      const schoolName = document.getElementById("regSchool").value;
+
+      if (!mssv || !fullName || !studentClass || !schoolName) return alert("Vui lòng điền đầy đủ!");
+
+      const btn = document.getElementById("btnSubmitRegister");
+      btn.innerText = "ĐANG XỬ LÝ...";
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "registerNewUser", mssv, fullName, studentClass, schoolName })
+        }).then(r => r.json());
+
+        if (res.status === "success") {
+          alert("Đăng ký thành công!");
+          document.getElementById("inputMSSV").value = res.newUser.mssv;
+          closeRegisterModal();
+          studentLogin();
+        } else {
+          alert("Lỗi: " + res.message);
+        }
+      } catch (err) {
+        alert("Không thể hoàn tất đăng ký lúc này!");
+      } finally {
+        btn.innerText = "TẠO TÀI KHOẢN";
+        btn.disabled = false;
+      }
+    }
+
+    async function boothLogin() {
+      const maGianHang = document.getElementById("inputMaGian").value.trim().toUpperCase();
+      const maPin = document.getElementById("inputMaPin").value.trim();
+      if (!maGianHang || !maPin) return alert("Vui lòng điền đầy đủ Mã gian hàng và Mã PIN!");
+
+      const btn = document.getElementById("btnBoothLogin");
+      btn.innerText = "ĐANG ĐĂNG NHẬP...";
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "boothLogin", maGianHang, maPin })
+        }).then(r => r.json());
+
+        if (res.status === "success") {
+          currentBooth = res.booth;
+          document.getElementById("txtBoothCode").innerText = res.booth.maGianHang;
+          document.getElementById("txtBoothName").innerText = res.booth.tenGianHang;
+          document.getElementById("txtBoothPoints").innerText = "+" + res.booth.diemThuong + "đ";
+
+          document.getElementById("boothForm").classList.add("hidden");
+          document.getElementById("boothAction").classList.remove("hidden");
+        } else {
+          alert(res.message);
+        }
+      } catch (err) {
+        alert("Đăng nhập gian hàng thất bại!");
+      } finally {
+        btn.innerText = "ĐANG NHẬP GIAN HÀNG";
+        btn.disabled = false;
+      }
+    }
+
+    function logoutStudent() {
+      document.getElementById("studentForm").classList.remove("hidden");
+      document.getElementById("studentInfo").classList.add("hidden");
+    }
+
+    function logoutBooth() {
+      currentBooth = null;
+      document.getElementById("boothCheckResult").classList.add("hidden");
+      document.getElementById("boothForm").classList.remove("hidden");
+      document.getElementById("boothAction").classList.add("hidden");
+    }
+
+    function openRegisterModal() {
+      document.getElementById("regMSSV").value = "";
+      document.getElementById("regFullName").value = "";
+      document.getElementById("regClass").value = "";
+      document.getElementById("registerModal").classList.remove("hidden");
+      loadSchoolList();
+    }
+
+    function closeRegisterModal() { document.getElementById("registerModal").classList.add("hidden"); }
+  </script>
+</body>
+</html>
